@@ -328,7 +328,7 @@ Replace the entire README with a new one that describes the actual app:
 ## Setup
 
 ### Prerequisites
-- Node.js 18+, pnpm, Docker Desktop
+- Node.js 22+, pnpm, Docker Desktop
 
 ### Installation
 1. Clone the repo

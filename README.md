@@ -123,7 +123,7 @@ Questi comandi non danno nessun output — è normale. Devi farlo **una volta so
 brew install node
 ```
 
-Durata: circa 2 minuti. Verifica con `node --version` — deve mostrare v18 o superiore.
+Durata: circa 2 minuti. Verifica con `node --version` — deve mostrare v22 o superiore.
 
 ### 4. pnpm
 
@@ -261,10 +261,10 @@ git config --global user.email "la-tua-email@esempio.com"
 ### 3. Node.js
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt install -y nodejs
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - && sudo apt install -y nodejs
 ```
 
-Verifica con `node --version` — deve mostrare v18 o superiore.
+Verifica con `node --version` — deve mostrare v22 o superiore.
 
 ### 4. pnpm
 

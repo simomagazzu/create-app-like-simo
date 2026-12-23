@@ -3,11 +3,15 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { magicLink, emailOTP } from "better-auth/plugins";
 import { Resend } from "resend";
 import { db } from "./db";
+import { logger } from "./logger";
 
 /**
  * Shared email sender.
- * Uses Resend when RESEND_API_KEY is configured.
- * Falls back to terminal logging in development.
+ * - RESEND_API_KEY configured: sends through Resend.
+ * - Development without Resend: prints the email to the terminal, link or code
+ *   included, so every sign-in method can be tried locally.
+ * - Production without Resend: logs an error, never the content. Sign-in links
+ *   and codes must not end up in production logs.
  */
 async function sendEmail(to: string, subject: string, html: string) {
   if (process.env.RESEND_API_KEY) {
@@ -18,13 +22,26 @@ async function sendEmail(to: string, subject: string, html: string) {
       subject,
       html,
     });
-  } else {
-    // Dev fallback — link/code is printed to the terminal running pnpm dev
-    const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-    console.log(
-      `\n${"=".repeat(60)}\n${subject}\nTo: ${to}\n${text}\n${"=".repeat(60)}\n`
-    );
+    return;
   }
+
+  if (process.env.NODE_ENV === "production") {
+    logger.error("Email not sent: RESEND_API_KEY is not configured", {
+      subject,
+    });
+    return;
+  }
+
+  // Dev fallback — printed to the terminal running pnpm dev.
+  // Links are expanded first, otherwise removing the tags would drop their URL.
+  const text = html
+    .replace(/<a href="([^"]+)">(.*?)<\/a>/g, "$2 ($1)")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  console.log(
+    `\n${"=".repeat(60)}\n${subject}\nTo: ${to}\n${text}\n${"=".repeat(60)}\n`
+  );
 }
 
 export const auth = betterAuth({

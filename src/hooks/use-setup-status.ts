@@ -40,7 +40,7 @@ async function fetchStatus(bypassCache: boolean): Promise<SetupStatus> {
 }
 
 export function useSetupStatus() {
-  const [status, setStatus] = useState<SetupStatus | null>(
+  const [status, setStatus] = useState<SetupStatus | null>(() =>
     cached && cached.expires > Date.now() ? cached.data : null
   );
   const [loading, setLoading] = useState(!status);
